@@ -85,12 +85,18 @@ export const MeaningItem = styled.div<{ theme: Theme }>`
     // -------- parent meaning indentation --------
 
     &.parent {
-        margin: 0 1em;
-        margin-top: 1em;
+        margin: 1em 0 0 1em;
         padding: 0.5em 1em;
         background-color: ${(props) => getLexTheme(props.theme).overlayColor};
         border-radius: ${(props) =>
             getLexTheme(props.theme).subtileBorderRadius};
+
+        // nested frame (e.g. parent entry of a borrowed entry)
+        // has the color of the subtile
+        .parent {
+            background-color: ${(props) =>
+                getLexTheme(props.theme).subtileColors.dicts};
+        }
     }
 
     // -------- ASSC adjusted styles -------

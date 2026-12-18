@@ -88,6 +88,23 @@ export function init(
         <span className="ke-slovu">jako slovo</span>
     );
 
+    // borrowed entries (of other variant) are displayed in a frame under
+    // the variant heading, their parent entries are nested in the frame
+    const BorrowedFrame: React.FC<
+        React.PropsWithChildren<{ isBorrowed: boolean }>
+    > = (props) =>
+        props.isBorrowed ? (
+            <>
+                <BorrowedHeading />
+                <BorrowedLabel />
+                <S.MeaningItem className="parent">
+                    {props.children}
+                </S.MeaningItem>
+            </>
+        ) : (
+            <>{props.children}</>
+        );
+
     // -------------------- <ASSCHeader /> -----------------------------------------------
 
     const ASSCHeader: React.FC<{ line: string }> = (props) => {
@@ -166,99 +183,97 @@ export function init(
                     resetKey={state.data.assc}
                     onOverflowChange={props.onOverflowChange}
                 >
-                    {isBorrowed ? <BorrowedHeading /> : null}
-                    {List.flatMap(
-                        (blocks, i) =>
-                            List.map(
-                                (block, j) => (
-                                    <React.Fragment
-                                        key={`assc-block-${i}-${j}`}
-                                    >
-                                        {i > 0 && j === 0 ? (
-                                            <hr
-                                                key={`assc-divider-${i}-${j}`}
-                                                className="itemDivider"
-                                            />
-                                        ) : null}
-                                        {j > 0 ? (
-                                            <span className="ke-slovu">
-                                                ke slovu
-                                            </span>
-                                        ) : isBorrowed ? (
-                                            <BorrowedLabel />
-                                        ) : null}
-                                        <S.MeaningItem
-                                            key={`assc-item-${i}-${j}`}
-                                            className={
-                                                j > 0 || isBorrowed
-                                                    ? 'parent'
-                                                    : ''
-                                            }
+                    <BorrowedFrame isBorrowed={isBorrowed}>
+                        {List.flatMap(
+                            (blocks, i) =>
+                                List.map(
+                                    (block, j) => (
+                                        <React.Fragment
+                                            key={`assc-block-${i}-${j}`}
                                         >
-                                            <S.MeaningHead>
-                                                {List.map(
-                                                    (line, i) => (
-                                                        <ASSCHeader
-                                                            key={i}
-                                                            line={line}
-                                                        />
-                                                    ),
-                                                    block.formattedVariants ||
-                                                        []
-                                                )}
-                                            </S.MeaningHead>
-                                            <S.MeaningBody>
-                                                {List.map(
-                                                    (item, i) => (
-                                                        <S.ASSCStyle
-                                                            key={`block${i}`}
-                                                            className={
-                                                                'meaning-block' +
-                                                                (item.includes(
-                                                                    '□'
-                                                                )
-                                                                    ? ' style_souslovi'
-                                                                    : '')
-                                                            }
-                                                            dangerouslySetInnerHTML={{
-                                                                __html: item,
-                                                            }}
-                                                        />
-                                                    ),
-                                                    block.meanings || []
-                                                )}
-                                                {List.map(
-                                                    (nest, i) => (
-                                                        <S.ASSCStyle
-                                                            key={`nest${i}`}
-                                                            className="nest-line"
-                                                            dangerouslySetInnerHTML={{
-                                                                __html: nest,
-                                                            }}
-                                                        />
-                                                    ),
-                                                    block.nestedVariants || []
-                                                )}
-                                                {List.map(
-                                                    (links, i) => (
-                                                        <S.ASSCStyle
-                                                            key={`links${i}`}
-                                                            className="links"
-                                                            dangerouslySetInnerHTML={{
-                                                                __html: links,
-                                                            }}
-                                                        />
-                                                    ),
-                                                    block.links || []
-                                                )}
-                                            </S.MeaningBody>
-                                        </S.MeaningItem>
-                                    </React.Fragment>
+                                            {i > 0 && j === 0 ? (
+                                                <hr
+                                                    key={`assc-divider-${i}-${j}`}
+                                                    className="itemDivider"
+                                                />
+                                            ) : null}
+                                            {j > 0 ? (
+                                                <span className="ke-slovu">
+                                                    ke slovu
+                                                </span>
+                                            ) : null}
+                                            <S.MeaningItem
+                                                key={`assc-item-${i}-${j}`}
+                                                className={
+                                                    j > 0 ? 'parent' : ''
+                                                }
+                                            >
+                                                <S.MeaningHead>
+                                                    {List.map(
+                                                        (line, i) => (
+                                                            <ASSCHeader
+                                                                key={i}
+                                                                line={line}
+                                                            />
+                                                        ),
+                                                        block.formattedVariants ||
+                                                            []
+                                                    )}
+                                                </S.MeaningHead>
+                                                <S.MeaningBody>
+                                                    {List.map(
+                                                        (item, i) => (
+                                                            <S.ASSCStyle
+                                                                key={`block${i}`}
+                                                                className={
+                                                                    'meaning-block' +
+                                                                    (item.includes(
+                                                                        '□'
+                                                                    )
+                                                                        ? ' style_souslovi'
+                                                                        : '')
+                                                                }
+                                                                dangerouslySetInnerHTML={{
+                                                                    __html: item,
+                                                                }}
+                                                            />
+                                                        ),
+                                                        block.meanings || []
+                                                    )}
+                                                    {List.map(
+                                                        (nest, i) => (
+                                                            <S.ASSCStyle
+                                                                key={`nest${i}`}
+                                                                className="nest-line"
+                                                                dangerouslySetInnerHTML={{
+                                                                    __html: nest,
+                                                                }}
+                                                            />
+                                                        ),
+                                                        block.nestedVariants ||
+                                                            []
+                                                    )}
+                                                    {List.map(
+                                                        (links, i) => (
+                                                            <S.ASSCStyle
+                                                                key={`links${i}`}
+                                                                className="links"
+                                                                dangerouslySetInnerHTML={{
+                                                                    __html: links,
+                                                                }}
+                                                            />
+                                                        ),
+                                                        block.links || []
+                                                    )}
+                                                </S.MeaningBody>
+                                            </S.MeaningItem>
+                                        </React.Fragment>
+                                    ),
+                                    blocks.data || []
                                 ),
-                                blocks.data || []
-                            ),
-                        state.data.assc
-                    )}
+                            state.data.assc
+                        )}
+                    </BorrowedFrame>
                 </globalComponents.Scroller>
             </lexComponents.Subtile>
         );
@@ -268,11 +283,10 @@ export function init(
 
     const IJPLexSubtile: React.FC<SubtileProps> = (props) => {
         const state = useModel(model);
-        // entries referred by invalid IJP IDs and borrowed entries are displayed
-        // under the variant (which has no IJP entry itself)
+        // entries referred by invalid IJP IDs are displayed under the variant
+        // (which has no IJP entry itself), like borrowed entries
         const isBorrowed = isUsedSourceBorrowed(state);
-        const isReference = (i: number) =>
-            isBorrowed || !!state.data.ijp[i].data.isReference;
+        const isReference = (i: number) => !!state.data.ijp[i].data.isReference;
         const startsReference = (i: number) =>
             isReference(i) && (i === 0 || !isReference(i - 1));
 
@@ -286,94 +300,99 @@ export function init(
                     resetKey={state.data.ijp}
                     onOverflowChange={props.onOverflowChange}
                 >
-                    {List.map(
-                        (item, i) => (
-                            <React.Fragment key={`ijp-${i}`}>
-                                {i > 0 &&
-                                (!isReference(i) || startsReference(i)) ? (
-                                    <hr
-                                        key={`ijp-divider-${i}`}
-                                        className="itemDivider"
-                                    />
-                                ) : null}
-                                {startsReference(i) ? (
-                                    <BorrowedHeading />
-                                ) : null}
-                                {isReference(i) ? <BorrowedLabel /> : null}
-                                {
-                                    <S.MeaningItem
-                                        key={`ijp-item-${i}`}
-                                        className={
-                                            isReference(i) ? 'parent' : ''
-                                        }
-                                    >
-                                        <S.MeaningHead>
-                                            <S.ASSCStyle
-                                                className={'header-line'}
-                                            >
-                                                <span className="lineNoSpace">
-                                                    <span className="heslo">
-                                                        <span className="mainVar">
-                                                            {item.data.heading}
-                                                            &nbsp;
+                    <BorrowedFrame isBorrowed={isBorrowed}>
+                        {List.map(
+                            (item, i) => (
+                                <React.Fragment key={`ijp-${i}`}>
+                                    {i > 0 &&
+                                    (!isReference(i) || startsReference(i)) ? (
+                                        <hr
+                                            key={`ijp-divider-${i}`}
+                                            className="itemDivider"
+                                        />
+                                    ) : null}
+                                    {startsReference(i) ? (
+                                        <BorrowedHeading />
+                                    ) : null}
+                                    {isReference(i) ? <BorrowedLabel /> : null}
+                                    {
+                                        <S.MeaningItem
+                                            key={`ijp-item-${i}`}
+                                            className={
+                                                isReference(i) ? 'parent' : ''
+                                            }
+                                        >
+                                            <S.MeaningHead>
+                                                <S.ASSCStyle
+                                                    className={'header-line'}
+                                                >
+                                                    <span className="lineNoSpace">
+                                                        <span className="heslo">
+                                                            <span className="mainVar">
+                                                                {
+                                                                    item.data
+                                                                        .heading
+                                                                }
+                                                                &nbsp;
+                                                            </span>
                                                         </span>
                                                     </span>
-                                                </span>
-                                                <span className="sl_druh">
-                                                    {item.data.gender}
-                                                </span>
-                                            </S.ASSCStyle>
-                                        </S.MeaningHead>
-                                        <S.MeaningBody>
-                                            <S.ASSCStyle className="meaning-block">
-                                                {!List.empty(
-                                                    item.data.examples
-                                                ) ? (
-                                                    <>
-                                                        <span className="key">
-                                                            {ut.translate(
-                                                                'lex_meaning__examples'
-                                                            )}
-                                                            :
-                                                        </span>
-                                                        <span className="exeplifikace">
-                                                            {List.map(
-                                                                (
-                                                                    example,
-                                                                    exampleIndex
-                                                                ) => (
-                                                                    <React.Fragment
-                                                                        key={`ijp-example-${exampleIndex}`}
-                                                                    >
-                                                                        <br />
-                                                                        <span
-                                                                            style={{
-                                                                                fontStyle:
-                                                                                    'italic',
-                                                                            }}
+                                                    <span className="sl_druh">
+                                                        {item.data.gender}
+                                                    </span>
+                                                </S.ASSCStyle>
+                                            </S.MeaningHead>
+                                            <S.MeaningBody>
+                                                <S.ASSCStyle className="meaning-block">
+                                                    {!List.empty(
+                                                        item.data.examples
+                                                    ) ? (
+                                                        <>
+                                                            <span className="key">
+                                                                {ut.translate(
+                                                                    'lex_meaning__examples'
+                                                                )}
+                                                                :
+                                                            </span>
+                                                            <span className="exeplifikace">
+                                                                {List.map(
+                                                                    (
+                                                                        example,
+                                                                        exampleIndex
+                                                                    ) => (
+                                                                        <React.Fragment
+                                                                            key={`ijp-example-${exampleIndex}`}
                                                                         >
-                                                                            <span className="normalni">
-                                                                                {
-                                                                                    example
-                                                                                }
+                                                                            <br />
+                                                                            <span
+                                                                                style={{
+                                                                                    fontStyle:
+                                                                                        'italic',
+                                                                                }}
+                                                                            >
+                                                                                <span className="normalni">
+                                                                                    {
+                                                                                        example
+                                                                                    }
+                                                                                </span>
                                                                             </span>
-                                                                        </span>
-                                                                    </React.Fragment>
-                                                                ),
-                                                                item.data
-                                                                    .examples
-                                                            )}
-                                                        </span>
-                                                    </>
-                                                ) : null}
-                                            </S.ASSCStyle>
-                                        </S.MeaningBody>
-                                    </S.MeaningItem>
-                                }
-                            </React.Fragment>
-                        ),
-                        state.data.ijp
-                    )}
+                                                                        </React.Fragment>
+                                                                    ),
+                                                                    item.data
+                                                                        .examples
+                                                                )}
+                                                            </span>
+                                                        </>
+                                                    ) : null}
+                                                </S.ASSCStyle>
+                                            </S.MeaningBody>
+                                        </S.MeaningItem>
+                                    }
+                                </React.Fragment>
+                            ),
+                            state.data.ijp
+                        )}
+                    </BorrowedFrame>
                 </globalComponents.Scroller>
             </lexComponents.Subtile>
         );
@@ -405,35 +424,34 @@ export function init(
                     resetKey={items}
                     onOverflowChange={props.onOverflowChange}
                 >
-                    {isBorrowed ? <BorrowedHeading /> : null}
-                    {List.map(
-                        (item, i) => (
-                            <React.Fragment key={`${props.source}-${i}`}>
-                                {i > 0 && !isParent(item) ? (
-                                    <hr className="itemDivider" />
-                                ) : null}
-                                {isParent(item) ? (
-                                    <span className="ke-slovu">ke slovu</span>
-                                ) : isBorrowed ? (
-                                    <BorrowedLabel />
-                                ) : null}
-                                <S.MeaningItem
-                                    className={
-                                        isParent(item) || isBorrowed
-                                            ? 'parent'
-                                            : ''
-                                    }
-                                >
-                                    <props.Style
-                                        dangerouslySetInnerHTML={{
-                                            __html: item.data.html_content,
-                                        }}
-                                    />
-                                </S.MeaningItem>
-                            </React.Fragment>
-                        ),
-                        items
-                    )}
+                    <BorrowedFrame isBorrowed={isBorrowed}>
+                        {List.map(
+                            (item, i) => (
+                                <React.Fragment key={`${props.source}-${i}`}>
+                                    {i > 0 && !isParent(item) ? (
+                                        <hr className="itemDivider" />
+                                    ) : null}
+                                    {isParent(item) ? (
+                                        <span className="ke-slovu">
+                                            ke slovu
+                                        </span>
+                                    ) : null}
+                                    <S.MeaningItem
+                                        className={
+                                            isParent(item) ? 'parent' : ''
+                                        }
+                                    >
+                                        <props.Style
+                                            dangerouslySetInnerHTML={{
+                                                __html: item.data.html_content,
+                                            }}
+                                        />
+                                    </S.MeaningItem>
+                                </React.Fragment>
+                            ),
+                            items
+                        )}
+                    </BorrowedFrame>
                 </globalComponents.Scroller>
             </lexComponents.Subtile>
         );
